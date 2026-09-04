@@ -3,11 +3,14 @@ import Stripe from 'stripe';
 import dotenv from 'dotenv';
 dotenv.config();
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null;
 const paymentRouter = express.Router();
 
 paymentRouter.post('/create-payment-intent', async (req, res) => {
     try {
+        if (!stripe) {
+            return res.status(500).json({ message: "STRIPE_SECRET_KEY is not configured in backend .env" });
+        }
         const { amount } = req.body;
 
         if (!amount) {
